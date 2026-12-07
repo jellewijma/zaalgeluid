@@ -169,6 +169,7 @@ Gebruik afzonderlijke Convex-deployments voor ontwikkeling en productie. Account
 | Lokale Convex CLI | `CONVEX_DEPLOYMENT` | De geselecteerde ontwikkeldeployment; de CLI beheert dit doorgaans in `.env.local`. |
 | Convex | `OWNER_LOGIN` | `jelle`; gebruikersnaam van het bestaande, gesloten wachtwoordaccount. Google-gebruikers hebben afzonderlijke accounts. |
 | Convex | `SITE_URL` | Publiek app-adres, voor productie `https://jellewijma.com/play-audio`. |
+| Convex | `SITE_URL_ALTERNATE` | Optioneel extra app-adres voor Google-aanmelding, bijvoorbeeld `https://zaalgeluid.jellewijma.com/play-audio`. |
 | Convex | `AUTH_GOOGLE_ID` | Google OAuth-client-ID voor de betreffende omgeving. Alleen serverconfiguratie. |
 | Convex | `AUTH_GOOGLE_SECRET` | Bijbehorend geheim van de Google OAuth-client. Nooit een `VITE_`-variabele. |
 | Convex | `JWT_PRIVATE_KEY` | Geheime aanmeldsleutel, afzonderlijk genereren voor dev en productie. |
@@ -237,7 +238,7 @@ Gebruik bij **Authorized JavaScript origins** de frontend-origin zonder pad: `ht
 
 Stel de client-ID in als `AUTH_GOOGLE_ID` en het clientgeheim als `AUTH_GOOGLE_SECRET` op de bijbehorende **Convex**-deployment in, via het dashboard of `convex env set --from-file` met een privébestand. Selecteer voor productie de zelfgehoste Appa-omgeving. Zet deze waarden niet in Vercel-buildvariabelen of frontendcode. De app vraagt uitsluitend `openid profile email` aan en toont de Google-accountkeuze. Alleen een geverifieerd e-mailadres wordt geaccepteerd; het onveranderlijke Google-accountnummer bepaalt bij volgende aanmeldingen welk app-account wordt gebruikt.
 
-Stel `SITE_URL` op het volledige frontend-adres inclusief het app-pad in: productie `https://jellewijma.com/play-audio`, ontwikkeling bijvoorbeeld `http://localhost:4173/play-audio`. De frontend geeft een **absolute** terugkeer-URL door, bijvoorbeeld `https://jellewijma.com/play-audio/player`. `convex/auth_policy.ts` staat uitsluitend de `/player`-pagina onder de geconfigureerde origin en het app-pad toe. Daardoor verdubbelt `/play-audio` niet en kan de aanmelding niet naar een andere website worden doorgestuurd. Test Google-aanmelding op dezelfde origin als `SITE_URL`; de hoofdsite en een losse Vercel-preview zijn verschillende origins.
+Stel `SITE_URL` op het volledige frontend-adres inclusief het app-pad in: productie `https://jellewijma.com/play-audio`, ontwikkeling bijvoorbeeld `http://localhost:4173/play-audio`. De frontend geeft een **absolute** terugkeer-URL door, bijvoorbeeld `https://jellewijma.com/play-audio/player`. `convex/auth_policy.ts` staat uitsluitend de `/player`-pagina onder de geconfigureerde origin en het app-pad toe. Met `SITE_URL_ALTERNATE` kun je diezelfde route onder één extra expliciet app-adres toestaan zonder de bestaande origin uit te schakelen. De geregistreerde Google-callback blijft ongewijzigd. Daardoor verdubbelt `/play-audio` niet en kan de aanmelding niet naar een andere website worden doorgestuurd. Test Google-aanmelding op beide productie-origins als het extra adres is ingesteld; een losse Vercel-preview is een andere origin. Browseropslag en de geïnstalleerde PWA worden per origin bijgehouden. Google-gebruikers kunnen opnieuw aanmelden bij hun bestaande account, maar anonieme sessies en bestaande installaties blijven bij het oude adres.
 
 ### Beheerdersaccount aanmaken of herstellen
 
