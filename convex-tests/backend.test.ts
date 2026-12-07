@@ -41,6 +41,7 @@ beforeEach(() => {
   vi.stubEnv("OWNER_LOGIN", "jelle");
   vi.stubEnv("CONVEX_SITE_URL", "https://example.convex.site");
   vi.stubEnv("SITE_URL", "https://jellewijma.com/play-audio");
+  vi.stubEnv("SITE_URL_ALTERNATE", "");
   vi.stubEnv("AUTH_GOOGLE_ID", "");
   vi.stubEnv("AUTH_GOOGLE_SECRET", "");
   vi.stubEnv("JWT_PRIVATE_KEY", testSigningKey);
@@ -179,6 +180,27 @@ describe("Google identity and private libraries", () => {
     }
     vi.stubEnv("SITE_URL", "http://localhost:3179/play-audio/");
     expect(playerRedirect("/play-audio/player")).toBe("http://localhost:3179/play-audio/player");
+  });
+
+  it("allows only the exact configured alternate OAuth destination without changing the primary", () => {
+    const alternate = "https://zaalgeluid.jellewijma.com/play-audio/player";
+    expect(() => playerRedirect(alternate)).toThrow("aanmeldbestemming");
+    vi.stubEnv("SITE_URL_ALTERNATE", "not a URL");
+    expect(playerRedirect("/play-audio/player")).toBe("https://jellewijma.com/play-audio/player");
+    vi.stubEnv("SITE_URL_ALTERNATE", "https://zaalgeluid.jellewijma.com/play-audio/");
+    expect(playerRedirect(alternate + "?discard=1#discard")).toBe(alternate);
+    expect(playerRedirect("https://jellewijma.com/play-audio/player")).toBe("https://jellewijma.com/play-audio/player");
+    expect(playerRedirect("/play-audio/player")).toBe("https://jellewijma.com/play-audio/player");
+    for (const destination of [
+      "https://zaalgeluid.jellewijma.com/player",
+      "https://zaalgeluid.jellewijma.com/play-audio/control",
+      "https://zaalgeluid.jellewijma.com.evil.example/play-audio/player",
+      "https://zaalgeluid.jellewijma.com:8443/play-audio/player",
+      "http://zaalgeluid.jellewijma.com/play-audio/player",
+      "https://user:pass@zaalgeluid.jellewijma.com/play-audio/player",
+    ]) {
+      expect(() => playerRedirect(destination)).toThrow("aanmeldbestemming");
+    }
   });
 
   it("keeps legacy IDs and access intact, never merges by email, and rejects unauthenticated or unverified users", async () => {

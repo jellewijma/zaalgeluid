@@ -112,7 +112,7 @@ for arguments in commands:
 PY
 ```
 
-Behoud in de private appconfiguratie `OWNER_LOGIN`, `JWT_PRIVATE_KEY`, `JWKS`, `AUTH_GOOGLE_ID` en `AUTH_GOOGLE_SECRET`. `SITE_URL` blijft `https://jellewijma.com/play-audio`. `CUSTOM_AUTH_SITE_URL` blijft `https://dependable-lynx-178.eu-west-1.convex.site` zolang de Google-doorstuurroute wordt gebruikt. `AUTH_PROXY_URL` hoort uitsluitend op de oude Cloud-deployment, met waarde `https://appa.tailf12edd.ts.net:10000/http`; zet deze variabele niet op Appa. `CONVEX_SITE_URL` en `CONVEX_CLOUD_URL` komen uit de native backendconfiguratie en horen niet in `app.env`.
+Behoud in de private appconfiguratie `OWNER_LOGIN`, `JWT_PRIVATE_KEY`, `JWKS`, `AUTH_GOOGLE_ID` en `AUTH_GOOGLE_SECRET`. `SITE_URL` blijft `https://jellewijma.com/play-audio`. Neem ook het extra frontendadres `SITE_URL_ALTERNATE` mee uit de private appconfiguratie als dit is ingesteld. De callback-URL voor Google blijft ongewijzigd. `CUSTOM_AUTH_SITE_URL` blijft `https://dependable-lynx-178.eu-west-1.convex.site` zolang de Google-doorstuurroute wordt gebruikt. `AUTH_PROXY_URL` hoort uitsluitend op de oude Cloud-deployment, met waarde `https://appa.tailf12edd.ts.net:10000/http`; zet deze variabele niet op Appa. `CONVEX_SITE_URL` en `CONVEX_CLOUD_URL` komen uit de native backendconfiguratie en horen niet in `app.env`.
 
 Activeer na herstel de timer en controleer de app met een speler en gekoppelde tablet.
 

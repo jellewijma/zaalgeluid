@@ -21,15 +21,26 @@ export function googleProfile(profile: Record<string, unknown>) {
 
 export function playerRedirect(redirectTo: string) {
   const site = new URL(process.env.SITE_URL ?? "");
-  const destination = new URL(`${site.pathname.replace(/\/$/, "")}/player`, site.origin);
+  const alternate = process.env.SITE_URL_ALTERNATE?.trim();
   let requested: URL;
   try { requested = new URL(redirectTo, `${site.origin}/`); }
   catch { throw new Error("Ongeldige aanmeldbestemming."); }
-  if (!/^https?:$/.test(site.protocol) || requested.origin !== destination.origin ||
-      requested.pathname !== destination.pathname || requested.username || requested.password) {
-    throw new Error("Ongeldige aanmeldbestemming.");
+  if (!requested.username && !requested.password) {
+    for (const configured of [site.href, alternate]) {
+      if (!configured) continue;
+      let candidate: URL;
+      try { candidate = new URL(configured); }
+      catch { continue; }
+      if (!/^https?:$/.test(candidate.protocol) || candidate.username || candidate.password ||
+          candidate.search || candidate.hash) continue;
+      const destination = new URL(candidate.origin);
+      destination.pathname = `${candidate.pathname.replace(/\/$/, "")}/player`;
+      if (requested.origin === destination.origin && requested.pathname === destination.pathname) {
+        return destination.toString();
+      }
+    }
   }
-  return destination.toString();
+  throw new Error("Ongeldige aanmeldbestemming.");
 }
 
 export async function createAuthUser(ctx: MutationCtx, {
